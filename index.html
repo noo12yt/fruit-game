@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>لعبة تطابق </title>
+
+<style>
+
+body {
+  font-family: Arial;
+  text-align: center;
+  margin: 0;
+
+  background: linear-gradient(
+    135deg,
+    #ffe6f2,
+    #ffcce0,
+    #ffd6eb
+  );
+}
+
+/* شاشة البداية */
+
+.start-screen {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.start-title {
+  font-size: 40px;
+  color: #d63384;
+  margin-bottom: 25px;
+}
+
+.start-btn {
+  background: #ff69b4;
+  color: white;
+
+  border: none;
+  border-radius: 25px;
+
+  padding: 12px 35px;
+  font-size: 20px;
+
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.start-btn:hover {
+  background: #ff85c1;
+  transform: scale(1.05);
+}
+
+/* شاشة اللعبة */
+
+.game-screen {
+  display: none;
+  padding-top: 40px;
+}
+
+h1 {
+  color: #d63384;
+  margin-bottom: 15px;
+}
+
+/* الشبكة */
+
+.game {
+  display: grid;
+
+  grid-template-columns: repeat(4, 90px);
+
+  gap: 12px;
+
+  justify-content: center;
+
+  margin-top: 25px;
+}
+
+/* الكروت */
+
+.card {
+  width: 90px;
+  height: 90px;
+
+  background: linear-gradient(
+    145deg,
+    #ff69b4,
+    #ff85c1
+  );
+
+  border-radius: 18px;
+
+  cursor: pointer;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  font-size: 34px;
+  color: white;
+
+  box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+
+  transition: 0.25s;
+}
+
+.card:hover {
+  transform: scale(1.05);
+}
+
+.card.flipped {
+
+  background: white;
+
+  color: #ff69b4;
+
+}
+
+.footer {
+
+  margin-top: 35px;
+
+  color: #d63384;
+
+  font-size: 14px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<!-- شاشة البداية -->
+
+<div class="start-screen" id="startScreen">
+
+  <div class="start-title">
+    لعبه تطابق💕
+  </div>
+
+  <button class="start-btn"
+          onclick="startGame()">
+  جاهز
+  </button>
+
+</div>
+
+
+<!-- شاشة اللعبة -->
+
+<div class="game-screen" id="gameScreen">
+
+<h1>طابق الفواكه 🍉</h1>
+
+<div class="game" id="game"></div>
+
+<div class="footer">
+© noorzaini
+</div>
+
+</div>
+
+
+<script>
+
+/* أصوات */
+
+let correctSound =
+new Audio(
+"https://actions.google.com/sounds/v1/cartoon/wood_plank_flicks.ogg"
+);
+
+let wrongSound =
+new Audio(
+"https://actions.google.com/sounds/v1/cartoon/cartoon_boing.ogg"
+);
+
+
+
+/* زر جاهز */
+
+function startGame() {
+
+  document.getElementById("startScreen")
+  .style.display = "none";
+
+  document.getElementById("gameScreen")
+  .style.display = "block";
+
+}
+
+
+
+/* الفواكه (مع التفاح 🍎) */
+
+let values = [
+
+"🍓","🍓",
+"🍌","🍌",
+"🍉","🍉",
+"🍑","🍑",
+"🍊","🍊",
+"🍍","🍍",
+"🍇","🍇",
+"🍎","🍎"
+
+];
+
+
+
+/* خلط */
+
+values.sort(() => 0.5 - Math.random());
+
+
+
+let game =
+document.getElementById("game");
+
+
+
+let first = null;
+
+let second = null;
+
+let lock = false;
+
+
+
+/* إنشاء الكروت */
+
+values.forEach(val => {
+
+  let card =
+  document.createElement("div");
+
+  card.classList.add("card");
+
+  card.dataset.value = val;
+
+
+
+  card.onclick = () => {
+
+    if (
+      lock ||
+      card.classList.contains("flipped")
+    ) return;
+
+
+
+    card.textContent = val;
+
+    card.classList.add("flipped");
+
+
+
+    if (!first) {
+
+      first = card;
+
+    }
+
+    else {
+
+      second = card;
+
+      lock = true;
+
+
+
+      if (
+        first.dataset.value ===
+        second.dataset.value
+      ) {
+
+        correctSound.play();
+
+        first = null;
+
+        second = null;
+
+        lock = false;
+
+      }
+
+      else {
+
+        wrongSound.play();
+
+        setTimeout(() => {
+
+          first.textContent = "";
+
+          second.textContent = "";
+
+          first.classList.remove("flipped");
+
+          second.classList.remove("flipped");
+
+
+
+          first = null;
+
+          second = null;
+
+          lock = false;
+
+        }, 800);
+
+      }
+
+    }
+
+  };
+
+
+
+  game.appendChild(card);
+
+});
+
+</script>
+
+</body>
+</html>
